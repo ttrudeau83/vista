@@ -109,9 +109,13 @@ internal class ImmichClient(private val server: String, private val apiKey: Stri
                     connection.requestMethod = "POST"
                     connection.doOutput = true
                     connection.setRequestProperty("Content-Type", "application/json")
-                    connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    try { connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) } }
+                    catch (error: java.io.IOException) { ImmichReachability.failed(target.host); throw error }
                 }
-                when (val status = connection.responseCode) {
+                val status = try { connection.responseCode }
+                    catch (error: java.io.IOException) { ImmichReachability.failed(target.host); throw error }
+                ImmichReachability.answered()
+                when (status) {
                     301, 302, 303, 307, 308 -> {
                         val location = connection.getHeaderField("Location")
                             ?: throw ImmichException("The server returned an invalid redirect.")

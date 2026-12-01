@@ -159,6 +159,17 @@ fun HomeTab(
                             if (calendarPanel != null) Box(Modifier.width(320.dp)) { calendarPanel() }
                         }
                         heroAction?.invoke()
+                        photo.offlineHost?.let { host ->
+                            Text(
+                                text = if (photoFile != null) "Can't reach the photo server. Showing cached photos."
+                                    else "Can't reach the photo server ($host). Retrying…",
+                                color = Color.White.copy(alpha = 0.85f),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(top = 8.dp)
+                                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
                     }
                 },
             )

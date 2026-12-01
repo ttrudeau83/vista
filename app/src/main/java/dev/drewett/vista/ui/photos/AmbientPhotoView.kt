@@ -21,6 +21,7 @@ import android.view.TextureView
 import android.view.View
 import android.widget.*
 import dev.drewett.vista.data.immich.AmbientMedia
+import dev.drewett.vista.data.immich.ImmichReachability
 import dev.drewett.vista.data.immich.ImmichRepository
 import dev.drewett.vista.data.immich.MediaKind
 import dev.drewett.vista.data.system.PhotoMotion
@@ -125,7 +126,7 @@ class AmbientPhotoView(context: Context, private val allowMusic: Boolean, privat
             while (isActive) {
                 // A muted local video's audio track must not be mistaken for another music app.
                 if (!allowMusic && player == null && SystemClock.elapsedRealtime() > ownVideoUntil && musicActive()) { exit(); return@launch }
-                updateCorner(); song.text = listOf(photoCaption,nowPlaying()).filter(String::isNotBlank).joinToString("\n"); delay(1_000)
+                updateCorner(); song.text = listOf(photoCaption,nowPlaying(),offlineNotice()).filter(String::isNotBlank).joinToString("\n"); delay(1_000)
             }
         }
         scope.launch {
@@ -143,7 +144,7 @@ class AmbientPhotoView(context: Context, private val allowMusic: Boolean, privat
                         continue
                     }
                 }
-                if(currentMedia == null) song.text = "Preparing fresh media…"
+                if(currentMedia == null) song.text = offlineNotice().ifBlank { "Preparing fresh media…" }
                 // While the next unseen file downloads, hold the current visual instead of repeating a seen file.
                 val duration = if(next == null) 2_000L else if(currentMedia?.kind == MediaKind.VIDEO) 60_000L else 20_000L
                 withTimeoutOrNull(duration) { advanceSignal.receive() }
@@ -306,6 +307,8 @@ class AmbientPhotoView(context: Context, private val allowMusic: Boolean, privat
             .translationX(image.width*plan.end.x).translationY(image.height*plan.end.y)
             .setDuration(20_000).setInterpolator(android.view.animation.LinearInterpolator()).start()
     }
+    private fun offlineNotice(): String = ImmichReachability.unreachableHost.value
+        ?.let { if (currentMedia == null) "Can't reach the photo server ($it). Retrying…" else "Can't reach the photo server. Showing cached media." }.orEmpty()
     private fun updateCorner() {
         val time = if (showClock) SimpleDateFormat(if (use24Hour) "HH:mm" else "h:mm a",Locale.getDefault()).format(Date()) else ""
         corner.text = listOf(time,weather).filter(String::isNotBlank).joinToString("\n")
