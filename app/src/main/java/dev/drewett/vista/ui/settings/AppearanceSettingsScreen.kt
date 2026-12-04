@@ -45,10 +45,28 @@ fun AppearanceSettingsScreen(onDone: () -> Unit) {
     Column(Modifier.fillMaxSize().vistaBackdrop().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Appearance", style = MaterialTheme.typography.headlineMedium)
-        Text("Choose a focus outline and two background colors. Changes save immediately.")
+        Text("Choose the size of the interface, a focus outline and two background colors. Changes save immediately.")
+        Text("Interface size", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AppearanceSizes.interfaceScales.forEach { size ->
+                Button(onClick = { scope.launch { repository.setInterfaceScale(size) } },
+                    modifier = if(size == AppearanceSizes.interfaceScales.first()) Modifier.focusRequester(first) else Modifier) {
+                    Text((if(appearance.interfaceScale == size) "✓ " else "") + AppearanceSizes.label(size))
+                }
+            }
+        }
+        Text("Text size", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AppearanceSizes.textScales.forEach { size ->
+                Button(onClick = { scope.launch { repository.setTextScale(size) } }) {
+                    Text((if(appearance.textScale == size) "✓ " else "") + AppearanceSizes.label(size))
+                }
+            }
+        }
+        Text("Colors", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AppearanceColor.entries.forEachIndexed { index, item ->
-                Button(onClick = { target = item }, modifier = if(index == 0) Modifier.focusRequester(first) else Modifier) {
+                Button(onClick = { target = item }) {
                     Text((if(target == item) "✓ " else "") + when(item) {
                         AppearanceColor.FOCUS -> "Focus outline"
                         AppearanceColor.GRADIENT_START -> "Gradient start"

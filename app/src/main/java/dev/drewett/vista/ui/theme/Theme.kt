@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
@@ -43,7 +45,11 @@ fun VistaTheme(
     val accent=appearanceColor(appearance.focus)
     val base=if(dark) VistaDarkColors else VistaLightColors
     val background=if(appearance.customGradient) lerp(appearanceColor(appearance.gradientStart),appearanceColor(appearance.gradientEnd),0.5f) else base.background
-    CompositionLocalProvider(LocalVistaAppearance provides appearance) {
+    val baseDensity=LocalDensity.current
+    val scaledDensity=remember(baseDensity,appearance.interfaceScale,appearance.textScale) {
+        Density(baseDensity.density*appearance.interfaceScale, baseDensity.fontScale*appearance.textScale)
+    }
+    CompositionLocalProvider(LocalVistaAppearance provides appearance, LocalDensity provides scaledDensity) {
     MaterialTheme(
         colorScheme = base.copy(primary=accent,onPrimary=if(accent.luminance()>0.45f) Color(0xFF0A1729) else Color.White,
             background=background,onBackground=if(appearance.customGradient) { if(background.luminance()>0.45f) Color(0xFF101827) else Color(0xFFF2F6FF) } else base.onBackground),

@@ -7,7 +7,18 @@ data class AppearanceSettings(
     val gradientStart:String="#14232F",
     val gradientEnd:String="#092329",
     val customGradient:Boolean=false,
+    /** Scales the whole interface (layout and text). 1.0 = the original design size. */
+    val interfaceScale:Float=1f,
+    /** Scales text only, on top of [interfaceScale]. */
+    val textScale:Float=1f,
 )
+
+object AppearanceSizes {
+    val interfaceScales=listOf(0.8f,0.9f,1f,1.1f)
+    val textScales=listOf(0.85f,1f,1.15f)
+    fun clamp(value:Float,options:List<Float>)=options.minBy { kotlin.math.abs(it-value) }
+    fun label(value:Float)="${(value*100).toInt()}%"
+}
 
 object AppearanceColors {
     fun normalize(raw:String):String? {

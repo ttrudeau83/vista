@@ -3,6 +3,7 @@ package dev.drewett.vista.data.system
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dev.drewett.vista.domain.ThemeMode
@@ -24,6 +25,8 @@ class SettingsRepository(private val context: Context) {
     private val gradientStartKey=stringPreferencesKey("gradient_start_color")
     private val gradientEndKey=stringPreferencesKey("gradient_end_color")
     private val customGradientKey=booleanPreferencesKey("custom_gradient")
+    private val interfaceScaleKey=floatPreferencesKey("interface_scale")
+    private val textScaleKey=floatPreferencesKey("text_scale")
     val appearance:Flow<AppearanceSettings> = context.settingsDataStore.data.map { prefs ->
         val defaults=AppearanceSettings()
         AppearanceSettings(
@@ -31,6 +34,8 @@ class SettingsRepository(private val context: Context) {
             AppearanceColors.normalize(prefs[gradientStartKey].orEmpty()) ?: defaults.gradientStart,
             AppearanceColors.normalize(prefs[gradientEndKey].orEmpty()) ?: defaults.gradientEnd,
             prefs[customGradientKey] ?: false,
+            AppearanceSizes.clamp(prefs[interfaceScaleKey] ?: defaults.interfaceScale, AppearanceSizes.interfaceScales),
+            AppearanceSizes.clamp(prefs[textScaleKey] ?: defaults.textScale, AppearanceSizes.textScales),
         )
     }
     suspend fun setAppearanceColor(target:AppearanceColor,raw:String) {
@@ -42,7 +47,10 @@ class SettingsRepository(private val context: Context) {
     }
     suspend fun resetAppearance() { context.settingsDataStore.edit {
         it.remove(focusColorKey);it.remove(gradientStartKey);it.remove(gradientEndKey);it.remove(customGradientKey)
+        it.remove(interfaceScaleKey);it.remove(textScaleKey)
     } }
+    suspend fun setInterfaceScale(value:Float) { context.settingsDataStore.edit { it[interfaceScaleKey]=AppearanceSizes.clamp(value,AppearanceSizes.interfaceScales) } }
+    suspend fun setTextScale(value:Float) { context.settingsDataStore.edit { it[textScaleKey]=AppearanceSizes.clamp(value,AppearanceSizes.textScales) } }
 
     val use24Hour: Flow<Boolean> = context.settingsDataStore.data.map { it[use24HourKey] ?: false }
     val screensaverClock: Flow<Boolean> = context.settingsDataStore.data.map { it[screensaverClockKey] ?: true }
