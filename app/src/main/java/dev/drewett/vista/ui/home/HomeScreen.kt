@@ -132,6 +132,7 @@ private fun HomeContent(onOpenQuickSettings: () -> Unit, viewModel: HomeViewMode
         val chosen = requestedTab?.let { name -> VistaTab.entries.firstOrNull { it.name == name } }
         VistaSignals.requestedTab.value = null
         if (chosen == VistaTab.PROFILES) openNuvio("profiles")
+        else if (chosen?.inputTarget != null) dev.drewett.vista.data.tv.FireTvInputSwitch.request(context, chosen.inputTarget!!)
         else if (chosen != null && chosen != VistaTab.NUVIO) {
             searchOpen = false; panelReturnFocus.value = null; pendingReturnFocus = null
             tab = chosen
@@ -186,7 +187,7 @@ private fun HomeContent(onOpenQuickSettings: () -> Unit, viewModel: HomeViewMode
                 ContentGrid("From Nuvio", allContent.filter { it.packageName==nuvioApp?.packageName }, viewModel::launchContent,
                     modifier=Modifier.weight(1f), emptyMessage="Open Nuvio to browse its catalog.")
             }
-            VistaTab.PROFILES -> Unit // never a page; see onEnter
+            VistaTab.PROFILES, VistaTab.STEAM_MACHINE, VistaTab.PLAYSTATION -> Unit // never a page; see onEnter
             VistaTab.MOVIES -> TraktLibraryPanel(true, movies, viewModel::launchContent, contentFocus,
                 nuvioApp != null, { nuvioApp?.let(viewModel::launch) })
             VistaTab.SHOWS -> TraktLibraryPanel(false, shows, viewModel::launchContent, contentFocus,
@@ -256,6 +257,7 @@ private fun HomeContent(onOpenQuickSettings: () -> Unit, viewModel: HomeViewMode
             onEnter={ chosen ->
                 // An action, not a page: open Nuvio's profile picker and leave the current tab alone.
                 if(chosen==VistaTab.PROFILES) { openNuvio("profiles"); return@VistaNavigationRail }
+                chosen.inputTarget?.let { dev.drewett.vista.data.tv.FireTvInputSwitch.request(context, it); return@VistaNavigationRail }
                 pendingReturnFocus=if(chosen==tab) panelReturnFocus.value else null
                 if(chosen!=tab) panelReturnFocus.value=null
                 searchOpen=false;tab=chosen

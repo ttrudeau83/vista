@@ -60,6 +60,14 @@ enum class VistaTab(val label: String,val icon:Int) {
     /** Opens the official YouTube app (Ben's account); SmartTube stays the parent's. */
     YOUTUBE_KIDS("YouTube Kids",R.drawable.ic_nav_kids),
     MUSIC("Music",R.drawable.ic_nav_music), PHOTOS("Photos",R.drawable.ic_nav_photos), FREEPLAY("Freeplay",R.drawable.ic_nav_live), APPS("Apps",R.drawable.ic_nav_apps),
+    /** Fire TV smart TVs only; rail actions that switch the TV to an HDMI input (FireTvInputSwitch). */
+    STEAM_MACHINE("Steam Machine",R.drawable.ic_nav_gamepad), PLAYSTATION("PlayStation",R.drawable.ic_nav_console),
+    ;
+    val inputTarget get() = when(this) {
+        STEAM_MACHINE -> dev.drewett.vista.data.tv.FireTvInputSwitch.STEAM_MACHINE
+        PLAYSTATION -> dev.drewett.vista.data.tv.FireTvInputSwitch.PLAYSTATION
+        else -> null
+    }
 }
 
 @Composable

@@ -25,7 +25,8 @@ object GoogleTvLaunchSession {
 }
 
 /**
- * Explicitly enabled Home redirection and remote Settings handling. Does not read window contents.
+ * Explicitly enabled Home redirection and remote Settings handling. Reads window contents only on Fire OS,
+ * only Amazon's launcher, and only while a rail input switch is running ([dev.drewett.vista.data.tv.FireTvInputSwitch]).
  */
 class VistaAccessibilityService : AccessibilityService() {
     private var lastHomeLaunch = 0L
@@ -33,10 +34,14 @@ class VistaAccessibilityService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val tv by lazy { LgTvRemote(this) }
 
-    override fun onDestroy() { scope.cancel(); super.onDestroy() }
+    override fun onDestroy() {
+        dev.drewett.vista.data.tv.FireTvInputSwitch.activeWindowRoot = null
+        scope.cancel(); super.onDestroy()
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        dev.drewett.vista.data.tv.FireTvInputSwitch.activeWindowRoot = { rootInActiveWindow }
         val home = packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo
         firmwareHome = home?.takeIf { it.packageName != packageName }?.let { android.content.ComponentName(it.packageName, it.name) }
         stockHomes = setOfNotNull(firmwareHome) + dev.drewett.vista.data.system.Platform.stockHomeComponents(this)
@@ -53,6 +58,14 @@ class VistaAccessibilityService : AccessibilityService() {
                     packageManager.getLaunchIntentForPackage(target) != null)) {
                 GoogleTvLaunchSession.finish()
             }
+        }
+        // Fire TV: a rail input (Steam Machine/PlayStation) is being picked in Amazon's Inputs tab.
+        if (dev.drewett.vista.data.tv.FireTvInputSwitch.holdsHomeRedirect) {
+            if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+                dev.drewett.vista.data.tv.FireTvInputSwitch.onLauncherWindow(rootInActiveWindow)
+            }
+            return
         }
         // Firmware may reserve HOME before dispatching it to key filters. Redirect only the
         // OS-resolved Home activity, never its settings, search, or other applications.

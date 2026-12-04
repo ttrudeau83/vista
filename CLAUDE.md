@@ -8,6 +8,7 @@ This repo is the single source of truth for both TVs. **One APK** detects the pl
 | --- | --- | --- | --- |
 | onn 4K Streaming Box (`YOC`) | 192.168.0.82 | Google TV, Android 14 / API 34 | Original target |
 | Fire TV Stick 4K Max 2nd Gen (`AFTKRT`/`karat`) | 192.168.0.101:5555 | Fire OS 8.1.8.6, Android 11 / API 30 | Added 2026-11-27, branch `firetv-support` |
+| Hisense 75U6SF Fire TV smart TV (`AFTCIBFBD1`/`coyote`) | 192.168.0.247:5555 | Fire OS 8.1.7.1, Android 11 / API 30, 32-bit | Added 2026-12-03 from the Linux PC (Bazzite, `gamedev` distrobox build). HDMI 3 = Steam Machine PC, HDMI 4 = PS5 |
 
 192.168.0.86 is an Echo Show 5 (LineageOS), not a TV. Don't deploy there.
 
